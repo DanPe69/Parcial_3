@@ -1,0 +1,1 @@
+Use MySQL, por que es mas facil de manejar la creacion de tablas y es mas entendible para mi el como hacer

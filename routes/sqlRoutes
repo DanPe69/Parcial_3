@@ -1,0 +1,75 @@
+const path = require('path');
+const express = require("express");
+const fs = require('fs');
+const SqlService = require("../services/sqlService");
+
+const router = express.Router();
+
+router.post('/post-', async (req, res) => { 
+  const { param1, param2, paramN } = req.body;
+  if (!param1 || !param2 || !paramN) {
+    return res.status(400).send("Missing fields.");
+  }
+
+  const db = new SqlService(); 
+  const tableName = "test_table" 
+  try { 
+    await db.connectToDb();
+    await db.query(
+      `INSERT INTO ${tableName} (idStudent, Name, Birthdate, Age, Gender, State, Email) VALUES (?, ?, ?, ?, ?, ?)`,
+      [param1, param2, param3, param4, param5, param6, param7]
+    );
+    res.status(200).send("Entry created");
+  } catch (err) { 
+    console.error("SQL error:", err);
+    res.status(500).send("Error creating entry.");
+  } finally { 
+    await db.closeConnection();
+  }
+});
+
+router.get('/get-all-NombreApellido', async (req, res) => { 
+  const db = new SqlService();
+    try {
+    await db.connectToDb();
+    const data = await db.query(SELECT * FROM nombreapellido.student);
+    res.status(200).json(data); 
+  } catch (err) {
+    console.error("SQL error:", err);
+    res.status(500).send("Error fetching data.");
+  } finally { 
+    await db.closeConnection();
+  }
+});
+
+// GET paginación
+router.get('/student', async (req, res) => {
+  try {
+    const { page = 1, limit = 10 } = req.query;
+    const offset = (page - 1) * limit;
+
+    const db = new SqlService();
+    await db.connectToDb();
+
+    const results = await db.query(
+      `SELECT * FROM game ORDER BY id_Student LIMIT ? OFFSET ?`,
+      [parseInt(limit), parseInt(offset)]
+    );
+
+    await db.closeConnection();
+
+    res.status(200).json({
+      page: parseInt(page),
+      limit: parseInt(limit),
+      results
+    });
+
+  } catch (err) {
+    res.status(500).json({
+      message: 'Error fetching paginated',
+      error: err.message
+    });
+  }
+});
+
+module.exports = router;
